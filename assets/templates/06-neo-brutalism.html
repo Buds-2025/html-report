@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>astro框架分析报告.docx — 千万别点开</title>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=VT323&family=Silkscreen:wght@400;700&family=Special+Elite&family=Press+Start+2P&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --warn: #ffe600;
+    --warn-2: #fff48a;
+    --danger: #ff003c;
+    --hot: #ff7700;
+    --acid: #ccff00;
+    --cyan: #00f0ff;
+    --void: #050505;
+    --paper: #fafafa;
+    --ink: #000;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Comic Neue', 'Special Elite', cursive;
+    line-height: 1.5;
+    overflow-x: hidden;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><circle cx='10' cy='10' r='8' fill='none' stroke='black' stroke-width='2'/><line x1='10' y1='10' x2='10' y2='2' stroke='black' stroke-width='2'/><line x1='10' y1='10' x2='16' y2='10' stroke='black' stroke-width='2'/></svg>") 10 10, crosshair;
+  }
+  /* scanlines */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.04) 0 1px, transparent 1px 3px);
+    pointer-events: none;
+    z-index: 999;
+    mix-blend-mode: multiply;
+  }
+
+  /* === urgent marquee === */
+  .urgent {
+    background: var(--danger);
+    color: white;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    padding: 12px 0;
+    overflow: hidden;
+    border-bottom: 4px solid var(--ink);
+    border-top: 4px solid var(--ink);
+    letter-spacing: 0.05em;
+  }
+  .urgent-track {
+    display: flex; gap: 60px; white-space: nowrap;
+    animation: urgent-slide 20s linear infinite;
+    width: max-content;
+  }
+  .urgent-track span::before { content: '⚠'; margin-right: 16px; }
+  .urgent-track span::after { content: '⚠'; margin-left: 16px; }
+  @keyframes urgent-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* === nav (broken look) === */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    border-bottom: 4px solid var(--danger);
+  }
+  nav .logo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    background: var(--warn);
+    color: var(--ink);
+    padding: 8px 12px;
+    border: 3px solid var(--paper);
+    display: inline-block;
+    transform: rotate(-1deg);
+  }
+  nav .menu { display: flex; gap: 24px; }
+  nav .menu a {
+    color: var(--paper);
+    text-decoration: none;
+    border-bottom: 2px dotted var(--paper);
+    padding-bottom: 2px;
+  }
+  nav .menu a:hover {
+    background: var(--hot);
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  nav .stamp {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    color: var(--warn);
+    background: var(--ink);
+    border: 2px dashed var(--warn);
+    padding: 4px 12px;
+    transform: rotate(2deg);
+  }
+
+  /* === HERO === */
+  .hero {
+    padding: 60px 24px 40px;
+    position: relative;
+  }
+  .hero .stickers {
+    position: absolute; top: 20px; right: 20px;
+    display: flex; flex-direction: column; gap: 12px; align-items: flex-end;
+  }
+  .hero .stickers span {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 6px 10px;
+    border: 3px solid var(--ink);
+    display: inline-block;
+  }
+  .hero .stickers span:nth-child(1) { background: var(--warn); transform: rotate(3deg); }
+  .hero .stickers span:nth-child(2) { background: var(--cyan); transform: rotate(-2deg); }
+  .hero .stickers span:nth-child(3) { background: var(--acid); transform: rotate(4deg); }
+
+  .hero h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 48px;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .hero h1 .strike {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0 12px;
+    display: inline-block;
+    transform: rotate(-1deg);
+  }
+  .hero h1 .hilite {
+    background: var(--warn);
+    color: var(--ink);
+    padding: 0 8px;
+    display: inline-block;
+    transform: rotate(2deg) skewX(-5deg);
+  }
+  .hero h1 .red {
+    color: var(--danger);
+    text-decoration: underline wavy var(--ink) 3px;
+  }
+  .hero .sub {
+    font-family: 'VT323', monospace;
+    font-size: 26px;
+    line-height: 1.4;
+    max-width: 800px;
+    background: var(--paper);
+    border: 3px dashed var(--ink);
+    padding: 16px 20px;
+    transform: rotate(-0.5deg);
+  }
+  .hero .sub::before { content: '> '; color: var(--danger); }
+  .hero .warning-bar {
+    margin-top: 32px;
+    background: var(--warn);
+    border: 4px solid var(--ink);
+    padding: 12px 18px;
+    display: flex; align-items: center; gap: 14px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    transform: rotate(0.5deg);
+  }
+  .hero .warning-bar .icon { font-size: 22px; }
+  .hero .warning-bar b { background: var(--ink); color: var(--warn); padding: 2px 6px; }
+
+  /* === section === */
+  .sec { padding: 60px 24px; border-top: 4px dashed var(--ink); position: relative; }
+  .sec-head { margin-bottom: 32px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .sec-head .badge {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    background: var(--ink);
+    color: var(--warn);
+    padding: 10px 14px;
+    display: inline-block;
+  }
+  .sec-head h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 28px;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .sec-head h2 em { font-style: normal; background: var(--acid); padding: 0 4px; }
+  .sec-head .tag {
+    margin-left: auto;
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    padding: 4px 10px;
+    transform: rotate(-2deg);
+  }
+
+  /* === big manifesto === */
+  .manifesto {
+    font-family: 'VT323', monospace;
+    font-size: 36px;
+    line-height: 1.25;
+    background: var(--ink);
+    color: var(--warn);
+    padding: 32px 28px;
+    border: 5px solid var(--danger);
+    box-shadow: 12px 12px 0 var(--ink);
+    transform: rotate(-0.5deg);
+    position: relative;
+  }
+  .manifesto::before {
+    content: '!!!';
+    position: absolute; top: -20px; left: 20px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 32px;
+    color: var(--danger);
+    background: var(--paper);
+    padding: 0 12px;
+  }
+  .manifesto em { font-style: normal; color: var(--cyan); text-decoration: underline; }
+  .manifesto .hl { background: var(--hot); color: var(--ink); padding: 0 4px; }
+  .manifesto .line { display: block; }
+
+  /* === spec cards (warning style) === */
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .spec {
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    padding: 22px 18px;
+    position: relative;
+  }
+  .spec:nth-child(1) { background: var(--warn); transform: rotate(-1.5deg); }
+  .spec:nth-child(2) { background: var(--cyan); transform: rotate(1deg); }
+  .spec:nth-child(3) { background: var(--acid); transform: rotate(-0.5deg); }
+  .spec:nth-child(4) { background: var(--hot); color: var(--ink); transform: rotate(1.5deg); }
+  .spec .icon {
+    position: absolute; top: -14px; right: -10px;
+    font-size: 24px;
+  }
+  .spec .lbl {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    margin-bottom: 12px;
+  }
+  .spec .num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 32px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .spec .num sup { font-size: 12px; }
+  .spec .note {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .spec:hover { transform: rotate(0) scale(1.04); transition: transform 0.2s; }
+
+  /* === pillars (printed page) === */
+  .pillars { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .pillar {
+    border: 4px solid var(--ink);
+    background: var(--paper);
+    padding: 26px 22px;
+    position: relative;
+  }
+  .pillar::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 20px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 20px);
+  }
+  .pillar h3 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 16px;
+    margin: 20px 0 6px;
+  }
+  .pillar .sub {
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--danger);
+    margin-bottom: 12px;
+  }
+  .pillar p { font-family: 'VT323', monospace; font-size: 17px; line-height: 1.35; margin-bottom: 10px; }
+  .pillar ul { list-style: none; }
+  .pillar ul li {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px dotted var(--ink);
+    display: flex; gap: 6px;
+  }
+  .pillar ul li::before { content: '[X]'; color: var(--danger); font-size: 10px; }
+  .pillar .stamp {
+    position: absolute; top: 30px; right: 12px;
+    border: 2px solid var(--danger);
+    color: var(--danger);
+    padding: 2px 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    transform: rotate(8deg);
+  }
+
+  /* === timeline (post-it chaotic) === */
+  .chaos { position: relative; padding: 20px 0; }
+  .chaos .stamp {
+    position: absolute;
+    font-family: 'VT323', monospace;
+    font-size: 60px;
+    color: var(--danger);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .chaos .stamp.s1 { top: -10px; left: 20px; transform: rotate(-15deg); }
+  .chaos .stamp.s2 { bottom: 0; right: 30px; transform: rotate(10deg); }
+  .chaos .event {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .chaos .yr {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 28px;
+    background: var(--ink);
+    color: var(--warn);
+    padding: 14px 12px;
+    text-align: center;
+    transform: rotate(-2deg);
+  }
+  .chaos .event:nth-child(even) .yr { background: var(--danger); color: var(--paper); transform: rotate(2deg); }
+  .chaos .body {
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    padding: 16px 20px;
+    position: relative;
+  }
+  .chaos .body::before {
+    content: '▼';
+    position: absolute; left: -16px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink);
+    font-size: 18px;
+  }
+  .chaos .body h4 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .chaos .body p { font-family: 'VT323', monospace; font-size: 18px; line-height: 1.3; }
+  .chaos .body .ep {
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--danger);
+    letter-spacing: 0.1em;
+  }
+
+  /* === big red quote === */
+  .red-zone {
+    background: var(--danger);
+    color: var(--paper);
+    padding: 60px 24px;
+    text-align: center;
+    border-top: 6px solid var(--ink);
+    border-bottom: 6px solid var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  .red-zone::before, .red-zone::after {
+    content: '✖ ✖ ✖ ✖ ✖ ✖ ✖ ✖';
+    position: absolute; left: 0; right: 0;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 16px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 1em;
+  }
+  .red-zone::before { top: 12px; }
+  .red-zone::after { bottom: 12px; }
+  .red-zone p {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 32px;
+    line-height: 1.3;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .red-zone p em { font-style: normal; color: var(--warn); text-decoration: underline; }
+  .red-zone .attr {
+    margin-top: 24px;
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    color: var(--warn);
+  }
+  .red-zone .stamp {
+    position: absolute; top: 30px; right: 30px;
+    border: 4px solid var(--paper);
+    padding: 8px 14px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    transform: rotate(15deg);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .red-zone .stamp-big {
+    position: absolute; bottom: 80px; left: 30px;
+    border: 6px solid var(--paper);
+    padding: 14px 20px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    transform: rotate(-12deg);
+    background: var(--warn);
+    color: var(--ink);
+  }
+
+  /* === conclusion === */
+  .concl { padding: 60px 24px; }
+  .concl .note {
+    max-width: 800px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 5px solid var(--ink);
+    padding: 32px 28px;
+    position: relative;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .concl .note::before {
+    content: 'CONFIDENTIAL';
+    position: absolute; top: -14px; left: 20px;
+    background: var(--danger); color: var(--paper);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    padding: 4px 12px;
+  }
+  .concl .note p {
+    font-family: 'VT323', monospace;
+    font-size: 26px;
+    line-height: 1.3;
+    margin-bottom: 14px;
+  }
+  .concl .note p .hl { background: var(--warn); padding: 0 4px; }
+  .concl .note p .red { color: var(--danger); text-decoration: underline; }
+  .concl .note .signoff {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 3px dashed var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--ink);
+    letter-spacing: 0.1em;
+  }
+  .concl .signoff::before { content: 'SIGNED: '; color: var(--danger); }
+  .concl .signoff::after { content: ' ✗'; color: var(--danger); }
+
+  /* === footer === */
+  footer {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 30px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    border-top: 6px solid var(--danger);
+  }
+  footer .grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px;
+  }
+  footer h5 {
+    color: var(--warn);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    margin-bottom: 8px;
+    letter-spacing: 0.1em;
+  }
+  footer a {
+    color: var(--paper);
+    text-decoration: none;
+    display: block;
+    padding: 2px 0;
+  }
+  footer a:hover { color: var(--warn); text-decoration: line-through; }
+  footer .big {
+    margin-top: 24px;
+    text-align: center;
+    color: var(--danger);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+  }
+
+  /* reveal */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .pulse { animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1) rotate(-0.5deg); } 50% { transform: scale(1.02) rotate(0.5deg); } }
+  .wiggle { animation: wiggle 0.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+  @media (max-width: 900px) {
+    .hero h1 { font-size: 32px; }
+    nav .menu { display: none; }
+    .specs, .pillars { grid-template-columns: 1fr 1fr; }
+    .chaos .event { grid-template-columns: 1fr; }
+    .chaos .body::before { display: none; }
+    .manifesto { font-size: 24px; padding: 24px 18px; }
+    .red-zone p { font-size: 20px; }
+    footer .grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- URGENT -->
+<div class="urgent">
+  <div class="urgent-track">
+    <span>WARNING: ASTRO IS TOO GOOD</span>
+    <span>ZERO JS BY DEFAULT (!!)</span>
+    <span>YOU MIGHT ACTUALLY LIKE IT</span>
+    <span>WARNING: ASTRO IS TOO GOOD</span>
+    <span>ZERO JS BY DEFAULT (!!)</span>
+    <span>YOU MIGHT ACTUALLY LIKE IT</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo wiggle">★ ASTRO.exe</div>
+  <div class="menu">
+    <a href="#manif">MANIFESTO</a>
+    <a href="#specs">SPECS</a>
+    <a href="#pillars">PILLARS</a>
+    <a href="#chrono">CHRONO</a>
+  </div>
+  <div class="stamp">!!! READ AT OWN RISK !!!</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="stickers">
+    <span>新丑 v1.0</span>
+    <span>DO NOT SHIP</span>
+    <span>HOT TAKE</span>
+  </div>
+
+  <h1>
+    <span class="strike">SPA</span> 死了。<br>
+    <span class="hilite">HTML</span> <span class="red">复活</span>了。
+  </h1>
+
+  <p class="sub">这是一份没有用任何 Tailwind 也没有用任何「设计系统」的报告。<br>它只是一些很丑的字、很吵的颜色、和一些真心话。</p>
+
+  <div class="warning-bar">
+    <span class="icon">⚠</span>
+    <span><b>前方高能</b> — 内容包含对 JavaScript 帝国的公开处刑</span>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="sec" id="manif">
+  <div class="sec-head reveal">
+    <div class="badge">§01</div>
+    <h2>THE <em>MANIFESTO</em></h2>
+    <div class="tag">—— 丑话说前头</div>
+  </div>
+
+  <div class="manifesto reveal pulse">
+    <span class="line">2016 年，他们告诉我们：</span>
+    <span class="line">"everything is a <em>function</em>"</span>
+    <span class="line">2026 年，Astro 站出来说：</span>
+    <span class="line">"no. everything is a <span class="hl">DOCUMENT</span>."</span>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section class="sec" id="specs">
+  <div class="sec-head reveal">
+    <div class="badge">§02</div>
+    <h2>THE <em>NUMBERS</em></h2>
+    <div class="tag">—— 别看了，真的</div>
+  </div>
+
+  <div class="specs reveal">
+    <div class="spec">
+      <div class="icon">⚡</div>
+      <div class="lbl">JS · INITIAL</div>
+      <div class="num">0<sup>KB</sup></div>
+      <div class="note">客户端 JS 总量 = 0</div>
+    </div>
+    <div class="spec">
+      <div class="icon">🚀</div>
+      <div class="lbl">LIGHTHOUSE</div>
+      <div class="num">100<sup>/100</sup></div>
+      <div class="note">实测中位数</div>
+    </div>
+    <div class="spec">
+      <div class="icon">💧</div>
+      <div class="lbl">HYDRATION</div>
+      <div class="num">0.3<sup>S</sup></div>
+      <div class="note">岛模式启动</div>
+    </div>
+    <div class="spec">
+      <div class="icon">🎯</div>
+      <div class="lbl">UI FRAMEWORK</div>
+      <div class="num">7<sup>+</sup></div>
+      <div class="note">随你挑 框架</div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="sec" id="pillars">
+  <div class="sec-head reveal">
+    <div class="badge">§03</div>
+    <h2>THREE <em>COMPLAINTS</em></h2>
+    <div class="tag">—— 三大罪状</div>
+  </div>
+
+  <div class="pillars reveal">
+    <div class="pillar">
+      <div class="stamp">CONFIDENTIAL</div>
+      <h3>罪状 #1</h3>
+      <div class="sub">// HTML was RIGHT ALL ALONG</div>
+      <p>页面应该首先是文档，然后才是 app。Astro 让这事重新成立。</p>
+      <ul>
+        <li>Markdown native</li>
+        <li>Content Collections</li>
+        <li>Content Layer API</li>
+        <li>Type-safe schemas</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="stamp">CONFIDENTIAL</div>
+      <h3>罪状 #2</h3>
+      <div class="sub">// ISLANDS, NOT FLOODS</div>
+      <p>JS 应该是一块一块浸入页面的，而不是一次把整个海洋倒下来。</p>
+      <ul>
+        <li>Partial hydration</li>
+        <li>Framework-agnostic</li>
+        <li>Shared signals</li>
+        <li>Server Islands</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="stamp">CONFIDENTIAL</div>
+      <h3>罪状 #3</h3>
+      <div class="sub">// DEPLOY EVERYWHERE</div>
+      <p>一个框架不该绑架你的部署目标。SSR、SSG、edge runtime 都该是同一种语法。</p>
+      <ul>
+        <li>Vercel / Netlify</li>
+        <li>Cloudflare / Deno</li>
+        <li>Bun / Node</li>
+        <li>Astro DB / Actions</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="sec" id="chrono">
+  <div class="sec-head reveal">
+    <div class="badge">§04</div>
+    <h2>FOUR <em>BAD IDEAS</em></h2>
+    <div class="tag">—— 4 年 4 次叛逆</div>
+  </div>
+
+  <div class="chaos reveal">
+    <div class="stamp s1">HISTORY!!</div>
+    <div class="stamp s2">PROCEED</div>
+    <div class="event">
+      <div class="yr">'21</div>
+      <div class="body">
+        <h4>★ Astro 1.0</h4>
+        <p>「Islands Architecture」这个名字正式诞生。Fred K. Schott 在博客写下宣言的那天，部分前端工程师失眠了。</p>
+        <div class="ep">— EP.01 · DEBUT</div>
+      </div>
+    </div>
+    <div class="event">
+      <div class="yr">'23</div>
+      <div class="body">
+        <h4>★ Astro 2.0 — Content Collections</h4>
+        <p>Typed content management. Adoption surges in Markdown-centric documentation.</p>
+        <div class="ep">— EP.02 · GROWTH</div>
+      </div>
+    </div>
+    <div class="event">
+      <div class="yr">'24</div>
+      <div class="body">
+        <h4>★ Astro 4.0 — Astro DB</h4>
+        <p>LibSQL adopted. SSR + persistent data combinations become trivial.</p>
+        <div class="ep">— EP.03 · EXPAND</div>
+      </div>
+    </div>
+    <div class="event">
+      <div class="yr">'25</div>
+      <div class="body">
+        <h4>★ Astro 5.0 — Content Layer & Actions</h4>
+        <p>Content sources abstracted. Forms become declarative. Aiming for the next-gen standard.</p>
+        <div class="ep">— EP.04 · MATURE</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RED ZONE -->
+<div class="red-zone reveal">
+  <div class="stamp">!!! QUOTE !!!</div>
+  <div class="stamp-big">100% REAL</div>
+  <p>"THE WEB'S NATURAL STATE IS <em>QUIET</em>.<br>WE'RE JUST REMINDING IT."</p>
+  <div class="attr">— FRED K. SCHOTT, 2026</div>
+</div>
+
+<!-- CONCLUSION -->
+<section class="concl">
+  <div class="note reveal">
+    <p>这是一份<span class="hl">故意不漂亮</span>的报告。</p>
+    <p>因为漂亮的设计，常常用来<span class="red">掩盖空洞的内容</span>。而 Astro 之所以重要，恰恰因为它<span class="hl">把内容放回了网页的中心</span>。</p>
+    <p>Web 不是 app。Web 是 place。Astro 是建造 place 的工具，不是建造 app 的。</p>
+    <div class="signoff">[ UNAUTHORIZED ] HTML REPORT ✗ №07 ✗ 2026/06/18</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="grid">
+    <div>
+      <h5>REPORT</h5>
+      <a>HTML REPORT</a>
+      <a>№07 / 2026</a>
+    </div>
+    <div>
+      <h5>SUBJECT</h5>
+      <a>Astro Framework</a>
+      <a>Islands Architecture</a>
+    </div>
+    <div>
+      <h5>SOURCES</h5>
+      <a>astro.build</a>
+      <a>github.com/withastro</a>
+    </div>
+    <div>
+      <h5>WARNING</h5>
+      <a>ALL OPINIONS</a>
+      <a>ARE SUBJECTIVE</a>
+    </div>
+  </div>
+  <div class="big">★ END OF FILE ★ DO NOT DISTRIBUTE ★</div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

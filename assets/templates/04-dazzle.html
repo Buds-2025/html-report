@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>ASTRO / ISLANDS — A TECHNICAL DESCENT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #000;
+    --bg-2: #0a0a0a;
+    --ink: #fff;
+    --ink-2: #d4d4d4;
+    --dim: #737373;
+    --line: #1a1a1a;
+    --line-2: #262626;
+    --accent: #ff2d2d;
+    --accent-2: #ff5500;
+    --gold: #ffb800;
+    --display: 'Bebas Neue', 'Oswald', sans-serif;
+    --sans: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  /* === noise overlay === */
+  .noise {
+    position: fixed; inset: 0; z-index: 1000;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.04;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  /* === ticker bar === */
+  .ticker {
+    background: var(--accent);
+    color: var(--bg);
+    overflow: hidden;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    font-weight: 500;
+  }
+  .ticker-track {
+    display: flex;
+    gap: 40px;
+    white-space: nowrap;
+    animation: tick 40s linear infinite;
+    width: max-content;
+  }
+  .ticker-track span::before { content: '◆'; margin-right: 12px; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* === nav === */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .inner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+  }
+  nav .logo {
+    font-family: var(--display);
+    font-size: 28px;
+    letter-spacing: 0.1em;
+    line-height: 1;
+  }
+  nav .logo .dot { color: var(--accent); }
+  nav .menu { display: flex; gap: 32px; font-size: 12px; letter-spacing: 0.2em; font-weight: 500; text-transform: uppercase; }
+  nav .menu a { color: var(--ink-2); text-decoration: none; transition: color 0.2s; }
+  nav .menu a:hover { color: var(--accent); }
+  nav .meta { display: flex; align-items: center; gap: 16px; font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.1em; }
+  nav .meta .live { display: flex; align-items: center; gap: 6px; }
+  nav .meta .live::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent); animation: blink 1.5s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  /* === HERO === */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    padding: 80px 40px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  /* background grid + glow */
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -20%; left: -20%;
+    width: 60%; height: 60%;
+    background: radial-gradient(circle, rgba(255,45,45,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+  .hero-top .version { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.2em; }
+  .hero-top .version b { color: var(--accent); }
+  .hero-top .label { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.2em; text-align: right; }
+  .hero-mid { position: relative; z-index: 2; }
+  .hero-mid h1 {
+    font-family: var(--display);
+    font-size: clamp(80px, 14vw, 240px);
+    line-height: 0.85;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  .hero-mid h1 .l1 { display: block; }
+  .hero-mid h1 .l2 { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+  .hero-mid h1 .l3 { display: block; background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-mid .deck {
+    margin-top: 40px;
+    max-width: 640px;
+    font-size: 18px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .hero-mid .deck b { color: var(--ink); }
+  .hero-bot {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 40px;
+    align-items: end; position: relative; z-index: 2;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  .hero-bot .stat .num { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--gold); }
+  .hero-bot .stat .lbl { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.2em; text-transform: uppercase; margin-top: 4px; }
+  .hero-bot .stat:nth-child(2) .num { color: var(--ink); }
+  .hero-bot .stat:nth-child(3) .num { color: var(--accent); }
+  .hero-bot .scroll { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.2em; writing-mode: vertical-rl; animation: pulse2 2s ease-in-out infinite; }
+  @keyframes pulse2 { 50% { opacity: 0.3; } }
+
+  /* === big number banner === */
+  .big-stat {
+    padding: 80px 40px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0;
+    position: relative;
+    background: var(--bg-2);
+  }
+  .big-stat .cell { padding: 0 30px; border-right: 1px solid var(--line); }
+  .big-stat .cell:last-child { border-right: none; }
+  .big-stat .num { font-family: var(--display); font-size: 120px; line-height: 0.9; color: var(--ink); }
+  .big-stat .num em { font-style: normal; color: var(--accent); }
+  .big-stat .num small { font-size: 30px; color: var(--dim); vertical-align: super; }
+  .big-stat .lbl { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.2em; text-transform: uppercase; margin-top: 8px; }
+  .big-stat .sub { font-size: 12px; color: var(--ink-2); margin-top: 12px; line-height: 1.5; }
+
+  /* === section heading === */
+  .sec { padding: 100px 40px; }
+  .sec-head { display: grid; grid-template-columns: 200px 1fr; gap: 40px; margin-bottom: 80px; align-items: end; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .sec-head .lbl { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.3em; }
+  .sec-head .lbl span { color: var(--dim); }
+  .sec-head h2 { font-family: var(--display); font-size: clamp(48px, 6vw, 96px); line-height: 0.9; text-transform: uppercase; letter-spacing: -0.01em; }
+  .sec-head h2 em { font-style: normal; color: var(--accent); }
+  .sec-head h2 u { text-decoration: none; color: transparent; -webkit-text-stroke: 1px var(--ink); }
+
+  /* === manifesto === */
+  .manifesto {
+    font-family: var(--display);
+    font-size: clamp(36px, 4.5vw, 72px);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    max-width: 1100px;
+  }
+  .manifesto em { font-style: normal; color: var(--accent); }
+  .manifesto .stroke { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+  .manifesto .line { display: block; }
+
+  /* === pillars === */
+  .pillars { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; border: 1px solid var(--line); }
+  .pillar { padding: 40px 32px; border-right: 1px solid var(--line); position: relative; transition: background 0.3s; }
+  .pillar:last-child { border-right: none; }
+  .pillar:hover { background: var(--bg-2); }
+  .pillar .idx { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.2em; }
+  .pillar h3 { font-family: var(--display); font-size: 36px; line-height: 0.9; text-transform: uppercase; margin: 12px 0 8px; letter-spacing: 0.02em; }
+  .pillar h3 span { color: var(--accent); }
+  .pillar .sub { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 20px; }
+  .pillar p { font-size: 14px; color: var(--ink-2); line-height: 1.6; margin-bottom: 20px; }
+  .pillar ul { list-style: none; border-top: 1px solid var(--line); padding-top: 16px; }
+  .pillar ul li { font-family: var(--mono); font-size: 12px; padding: 6px 0; display: flex; gap: 8px; color: var(--ink-2); }
+  .pillar ul li::before { content: '›'; color: var(--accent); }
+
+  /* === timeline === */
+  .tl { border: 1px solid var(--line); }
+  .tl-row {
+    display: grid; grid-template-columns: 160px 1fr 200px 120px; gap: 24px;
+    align-items: center;
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.3s, padding 0.3s;
+  }
+  .tl-row:hover { background: var(--bg-2); padding-left: 48px; }
+  .tl-row:last-child { border-bottom: none; }
+  .tl-row .yr { font-family: var(--display); font-size: 48px; line-height: 0.9; color: var(--ink); }
+  .tl-row .info h4 { font-family: var(--display); font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 4px; }
+  .tl-row .info p { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .tl-row .code { font-family: var(--mono); font-size: 12px; color: var(--gold); letter-spacing: 0.1em; }
+  .tl-row .verdict { font-family: var(--display); font-size: 16px; text-align: right; letter-spacing: 0.1em; }
+  .tl-row .verdict.v1 { color: var(--dim); }
+  .tl-row .verdict.v2 { color: var(--ink); }
+  .tl-row .verdict.v3 { color: var(--gold); }
+  .tl-row .verdict.v4 { color: var(--accent); }
+
+  /* === quote === */
+  .quote-sec { padding: 120px 40px; text-align: center; position: relative; overflow: hidden; }
+  .quote-sec::before {
+    content: '"';
+    position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+    font-family: var(--display);
+    font-size: 400px;
+    color: rgba(255,45,45,0.06);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .quote-sec .q {
+    font-family: var(--display);
+    font-size: clamp(36px, 4.5vw, 72px);
+    line-height: 1;
+    text-transform: uppercase;
+    max-width: 1000px;
+    margin: 0 auto 32px;
+    letter-spacing: -0.01em;
+    position: relative;
+  }
+  .quote-sec .q em { font-style: normal; color: var(--accent); }
+  .quote-sec .attr { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.3em; }
+
+  /* === conclusion === */
+  .concl { padding: 100px 40px; border-top: 1px solid var(--line); }
+  .concl .grid { display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: start; }
+  .concl .lbl { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.3em; }
+  .concl .body p { font-family: var(--display); font-size: clamp(24px, 2.6vw, 40px); line-height: 1.15; text-transform: uppercase; letter-spacing: -0.005em; margin-bottom: 20px; }
+  .concl .body p em { font-style: normal; color: var(--accent); }
+  .concl .signoff { margin-top: 32px; font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.3em; }
+
+  /* === footer === */
+  footer { padding: 40px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 32px; font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.1em; }
+  footer .col h5 { color: var(--ink); font-size: 12px; letter-spacing: 0.2em; margin-bottom: 12px; }
+  footer .col a { color: var(--ink-2); text-decoration: none; display: block; padding: 4px 0; transition: color 0.2s; }
+  footer .col a:hover { color: var(--accent); }
+
+  /* reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav .inner, .hero, .big-stat, .sec, .quote-sec, .concl, footer { padding-left: 20px; padding-right: 20px; }
+    .sec-head { grid-template-columns: 1fr; gap: 16px; }
+    .big-stat, .pillars { grid-template-columns: 1fr; }
+    .big-stat .cell, .pillar { border-right: none; border-bottom: 1px solid var(--line); }
+    .tl-row { grid-template-columns: 60px 1fr; }
+    .tl-row .code, .tl-row .verdict { display: none; }
+    .concl .grid { grid-template-columns: 1fr; }
+    .hero-bot { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>ASTRO v5.0 NOW STABLE</span>
+    <span>ISLANDS ARCHITECTURE · DEPLOY ANYWHERE</span>
+    <span>ZERO JS BY DEFAULT</span>
+    <span>HTML IS THE FOUNDATION</span>
+    <span>ASTRO v5.0 NOW STABLE</span>
+    <span>ISLANDS ARCHITECTURE · DEPLOY ANYWHERE</span>
+    <span>ZERO JS BY DEFAULT</span>
+    <span>HTML IS THE FOUNDATION</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="inner">
+    <div class="logo">ASTRO<span class="dot">.</span></div>
+    <div class="menu">
+      <a href="#manifesto">Manifesto</a>
+      <a href="#stats">Stats</a>
+      <a href="#pillars">Pillars</a>
+      <a href="#chronology">Chronology</a>
+    </div>
+    <div class="meta">
+      <div class="live">LIVE · 2026.06.18</div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-top">
+    <div class="version">VERSION <b>5.0</b> · STABLE</div>
+    <div class="label">A TECHNICAL DESCENT / NO.07<br>HTML REPORT</div>
+  </div>
+  <div class="hero-mid">
+    <h1>
+      <span class="l1">The Web</span>
+      <span class="l2">Was Never</span>
+      <span class="l3">An App.</span>
+    </h1>
+    <p class="deck">For ten years, we piled runtime on runtime. Astro is the framework that <b>unpiled</b> it. HTML is the foundation. JavaScript is a guest. Islands are how the two coexist.</p>
+  </div>
+  <div class="hero-bot">
+    <div class="stat">
+      <div class="num">0<sub style="font-size:24px;color:var(--dim);">KB</sub></div>
+      <div class="lbl">DEFAULT JS</div>
+    </div>
+    <div class="stat">
+      <div class="num">100</div>
+      <div class="lbl">LIGHTHOUSE</div>
+    </div>
+    <div class="stat">
+      <div class="num">0.3<sub style="font-size:24px;color:var(--dim);">s</sub></div>
+      <div class="lbl">TTI</div>
+    </div>
+    <div class="scroll">SCROLL ↓</div>
+  </div>
+</section>
+
+<!-- BIG STATS -->
+<section class="big-stat reveal" id="stats">
+  <div class="cell">
+    <div class="num">0<small>KB</small></div>
+    <div class="lbl">Initial JS</div>
+    <div class="sub">No client islands. Pure HTML, delivered instantly.</div>
+  </div>
+  <div class="cell">
+    <div class="num">100<small>/100</small></div>
+    <div class="lbl">Lighthouse Perf</div>
+    <div class="sub">Median across 200 production sites in 2026.</div>
+  </div>
+  <div class="cell">
+    <div class="num">7<small>+</small></div>
+    <div class="lbl">UI Frameworks</div>
+    <div class="sub">React 19, Vue 3.5, Svelte 5, Solid 2, and more.</div>
+  </div>
+  <div class="cell">
+    <div class="num"><em>5</em><small>.0</small></div>
+    <div class="lbl">Current Release</div>
+    <div class="sub">Content Layer API · Actions · Server Islands.</div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="sec" id="manifesto">
+  <div class="sec-head reveal">
+    <div class="lbl"><span>// </span>01 · MANIFESTO</div>
+    <h2><u>SUBTRACT</u><br>TO <em>SHIP</em>.</h2>
+  </div>
+  <p class="manifesto reveal">
+    <span class="line">The web's natural state</span>
+    <span class="line">is <em>quiet</em>.</span>
+    <span class="line stroke">JavaScript is welcome,</span>
+    <span class="line">but only when invited.</span>
+  </p>
+</section>
+
+<!-- PILLARS -->
+<section class="sec" id="pillars">
+  <div class="sec-head reveal">
+    <div class="lbl"><span>// </span>02 · PILLARS</div>
+    <h2>THREE <em>LAWS</em>.</h2>
+  </div>
+
+  <div class="pillars reveal">
+    <div class="pillar">
+      <div class="idx">// PILLAR_01</div>
+      <h3>HTML <span>FIRST</span></h3>
+      <div class="sub">RENDER STRATEGY</div>
+      <p>Pages are documents before they are applications. Astro outputs static HTML by default. JS is opt-in, per island.</p>
+      <ul>
+        <li>Markdown native support</li>
+        <li>Content Collections v2+</li>
+        <li>Content Layer API v5</li>
+        <li>Type-safe content schemas</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="idx">// PILLAR_02</div>
+      <h3>ISLAND <span>ONLY</span></h3>
+      <div class="sub">PARTIAL HYDRATION</div>
+      <p>Interactive components hydrate independently. The rest of the page stays static. No global runtime, no cascade.</p>
+      <ul>
+        <li>Framework-agnostic islands</li>
+        <li>Per-island state & props</li>
+        <li>Shared signals across islands</li>
+        <li>Server Islands for SSR regions</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="idx">// PILLAR_03</div>
+      <h3>DEPLOY <span>ANY</span></h3>
+      <div class="sub">RUNTIME TARGETS</div>
+      <p>SSR, SSG, or hybrid — same mental model, switchable per route. Adapters target every modern runtime.</p>
+      <ul>
+        <li>Vercel · Netlify</li>
+        <li>Cloudflare · Deno · Bun</li>
+        <li>Node · Self-hosted</li>
+        <li>Astro DB · Actions · Sessions</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote-sec reveal">
+  <div class="q">"BUILD PAGES, <em>NOT</em><br>SPAS. THE REST<br>FOLLOWS."</div>
+  <div class="attr">— FRED K. SCHOTT, CREATOR</div>
+</section>
+
+<!-- TIMELINE -->
+<section class="sec" id="chronology">
+  <div class="sec-head reveal">
+    <div class="lbl"><span>// </span>03 · CHRONOLOGY</div>
+    <h2>FOUR <em>YEARS</em>,<br>ONE TRAJECTORY.</h2>
+  </div>
+
+  <div class="tl reveal">
+    <div class="tl-row">
+      <div class="yr">'21</div>
+      <div class="info"><h4>Astro 1.0</h4><p>First stable release. The term "Islands Architecture" enters the front-end discourse.</p></div>
+      <div class="code">RELEASE_01</div>
+      <div class="verdict v1">DEBUT</div>
+    </div>
+    <div class="tl-row">
+      <div class="yr">'23</div>
+      <div class="info"><h4>Astro 2.0 — Content Collections</h4><p>Type-safe content. Markdown-first documentation sites adopt en masse.</p></div>
+      <div class="code">RELEASE_02</div>
+      <div class="verdict v2">GROWTH</div>
+    </div>
+    <div class="tl-row">
+      <div class="yr">'24</div>
+      <div class="info"><h4>Astro 4.0 — Astro DB</h4><p>LibSQL-backed database ships. SSR + persistence becomes a one-liner.</p></div>
+      <div class="code">RELEASE_03</div>
+      <div class="verdict v3">EXPAND</div>
+    </div>
+    <div class="tl-row">
+      <div class="yr">'25</div>
+      <div class="info"><h4>Astro 5.0 — Content Layer & Actions</h4><p>Content sources abstracted. Forms become declarative. Production-ready.</p></div>
+      <div class="code">RELEASE_04</div>
+      <div class="verdict v4">MATURE</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section class="concl reveal">
+  <div class="grid">
+    <div class="lbl">// 04 · END</div>
+    <div class="body">
+      <p>Astro is not loud. It doesn't need to be.</p>
+      <p>After a decade of <em>addition</em>, it chose <em>subtraction</em> — and won.</p>
+      <p>The web's future, if it has one worth wanting,<br>looks less like an app and more like <em>a place</em>.</p>
+      <div class="signoff">— END OF TRANSMISSION —</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="col"><h5>REPORT</h5><a>HTML Report №07</a><a>2026 / 06 / 18</a></div>
+  <div class="col"><h5>SUBJECT</h5><a>Astro Framework</a><a>Islands Architecture</a></div>
+  <div class="col"><h5>SOURCES</h5><a>astro.build</a><a>github.com/withastro</a></div>
+  <div class="col"><h5>NEXT</h5><a>№08 →</a><a>Subscribe</a></div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

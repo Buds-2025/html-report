@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>☆ ASTRO FRAMEWORK ANALYSIS — Starlight Report ☆</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --sky: #87ceeb;
+    --sky-2: #b4e4f5;
+    --sun: #ffb84d;
+    --sun-2: #ffd680;
+    --pink: #ff6b9d;
+    --purple: #9d6bff;
+    --mint: #6bffb8;
+    --ink: #2a1f3d;
+    --paper: #fff8e7;
+    --paper-2: #fffbf0;
+    --display: 'Zen Maru Gothic', 'M PLUS Rounded 1c', sans-serif;
+    --body: 'Zen Kaku Gothic New', 'M PLUS Rounded 1c', sans-serif;
+    --pixel: 'DotGothic16', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(ellipse at 20% 0%, #ffe5ec 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, #c5f0ff 0%, transparent 50%),
+      linear-gradient(180deg, #fff8e7 0%, #ffeed0 50%, #ffd6e5 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  /* decorative clouds */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    width: 280px; height: 80px;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.6;
+    z-index: 0;
+    filter: blur(2px);
+  }
+  body::before { top: 8%; right: 5%; box-shadow: 60px 10px 0 -10px white, -40px 20px 0 -15px white; animation: drift 30s linear infinite; }
+  body::after { bottom: 12%; left: 4%; box-shadow: 50px -10px 0 -10px white, -30px 15px 0 -15px white; animation: drift 35s linear infinite reverse; }
+  @keyframes drift { 0% { transform: translateX(0); } 100% { transform: translateX(-100px); } }
+
+  .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 40px 32px 80px; }
+
+  /* === nav bar === */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    background: white;
+    border: 3px solid var(--ink);
+    border-radius: 60px;
+    padding: 14px 28px;
+    box-shadow: 4px 4px 0 var(--ink);
+    margin-bottom: 40px;
+    animation: bobble 4s ease-in-out infinite;
+  }
+  @keyframes bobble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .nav .logo {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 22px;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav .star { color: var(--sun); font-size: 18px; }
+  .nav .links { display: flex; gap: 22px; font-family: var(--display); font-weight: 700; font-size: 14px; }
+  .nav .links a { color: var(--ink); text-decoration: none; padding: 4px 10px; border-radius: 20px; transition: all 0.2s; }
+  .nav .links a:hover { background: var(--sun-2); }
+  .nav .badge {
+    background: var(--pink);
+    color: white;
+    font-family: var(--display); font-weight: 700; font-size: 12px;
+    padding: 4px 12px; border-radius: 20px; border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* === hero === */
+  .hero { text-align: center; padding: 60px 0 50px; position: relative; }
+  .hero .ribbon {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--sun-2);
+    font-family: var(--pixel);
+    font-size: 14px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    transform: rotate(-3deg);
+    margin-bottom: 28px;
+    letter-spacing: 0.1em;
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 120px;
+    line-height: 0.9;
+    background: linear-gradient(180deg, var(--pink) 0%, var(--purple) 50%, var(--ink) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+    animation: pop 0.6s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+  .hero h1 .deco { color: var(--sun); -webkit-text-fill-color: var(--sun); display: inline-block; animation: spin 6s linear infinite; }
+  @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+  .hero .sub {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .hero .sub small { background: var(--sun-2); padding: 2px 10px; border-radius: 12px; margin: 0 4px; }
+  .hero .desc {
+    max-width: 700px; margin: 0 auto;
+    font-size: 16px; line-height: 1.9;
+    background: white;
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    padding: 20px 28px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .hero .desc::before { content: '✦ '; color: var(--pink); }
+
+  /* === floating decorations === */
+  .floating { position: absolute; pointer-events: none; font-size: 40px; animation: floaty 4s ease-in-out infinite; }
+  .floating.f1 { top: 10%; left: 5%; animation-delay: 0s; }
+  .floating.f2 { top: 30%; right: 8%; animation-delay: 0.5s; font-size: 32px; }
+  .floating.f3 { top: 60%; left: 3%; animation-delay: 1s; font-size: 28px; }
+  .floating.f4 { top: 75%; right: 6%; animation-delay: 1.5s; }
+  @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-20px) rotate(10deg); } }
+
+  /* === section title === */
+  .stitle {
+    text-align: center;
+    margin: 80px 0 40px;
+    position: relative;
+  }
+  .stitle .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: white;
+    border: 3px solid var(--ink);
+    border-radius: 50px;
+    padding: 10px 24px;
+    box-shadow: 5px 5px 0 var(--ink);
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 22px;
+  }
+  .stitle .pill .num {
+    background: var(--sun);
+    color: var(--ink);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .stitle .underline {
+    display: block;
+    margin: 8px auto 0;
+    width: 60px; height: 4px;
+    background: var(--pink);
+    border-radius: 2px;
+  }
+
+  /* === character cards === */
+  .characters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+  .chara {
+    background: white;
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 6px 6px 0 var(--ink);
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .chara:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--ink); }
+  .chara.c1 { background: linear-gradient(180deg, #fff 0%, #ffe9f0 100%); }
+  .chara.c2 { background: linear-gradient(180deg, #fff 0%, #e9f5ff 100%); }
+  .chara.c3 { background: linear-gradient(180deg, #fff 0%, #e9ffe9 100%); }
+  .chara .tag {
+    position: absolute; top: -14px; right: 20px;
+    background: var(--ink); color: var(--sun-2);
+    font-family: var(--display); font-weight: 700; font-size: 12px;
+    padding: 4px 12px; border-radius: 12px;
+  }
+  .chara.c1 .tag { background: var(--pink); }
+  .chara.c2 .tag { background: var(--purple); }
+  .chara.c3 .tag { background: var(--mint); }
+  .chara .avatar {
+    width: 80px; height: 80px;
+    background: var(--sun);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    margin-bottom: 14px;
+  }
+  .chara.c1 .avatar { background: var(--pink); color: white; }
+  .chara.c2 .avatar { background: var(--purple); color: white; }
+  .chara.c3 .avatar { background: var(--mint); color: var(--ink); }
+  .chara h3 {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .chara .ja { font-size: 12px; color: var(--ink); opacity: 0.6; margin-bottom: 14px; letter-spacing: 0.1em; }
+  .chara p { font-size: 14px; line-height: 1.8; margin-bottom: 14px; }
+  .chara .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chara .stat {
+    background: rgba(0,0,0,0.04);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .chara .stat b { display: block; font-family: var(--display); font-weight: 900; font-size: 18px; color: var(--ink); }
+  .chara .stat span { color: var(--ink); opacity: 0.6; font-size: 10px; }
+
+  /* === dialogue box === */
+  .dialogue {
+    background: white;
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    padding: 28px;
+    margin: 40px 0;
+    box-shadow: 5px 5px 0 var(--ink);
+    position: relative;
+  }
+  .dialogue::before {
+    content: '';
+    position: absolute;
+    top: 20px; left: -18px;
+    width: 0; height: 0;
+    border: 12px solid transparent;
+    border-right-color: var(--ink);
+  }
+  .dialogue .who {
+    display: inline-block;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display); font-weight: 900; font-size: 14px;
+    padding: 4px 14px; border-radius: 12px;
+    border: 2px solid var(--ink);
+    margin-bottom: 10px;
+  }
+  .dialogue p {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .dialogue p::before { content: '「'; color: var(--pink); font-size: 22px; }
+  .dialogue p::after { content: '」'; color: var(--pink); font-size: 22px; }
+
+  /* === spec big numbers === */
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 40px 0;
+  }
+  .spec-card {
+    background: white;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 24px 16px;
+    text-align: center;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: all 0.2s;
+  }
+  .spec-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .spec-card:nth-child(1) { background: var(--sun-2); }
+  .spec-card:nth-child(2) { background: #d4f0ff; }
+  .spec-card:nth-child(3) { background: #ffd4e5; }
+  .spec-card:nth-child(4) { background: #d4ffe9; }
+  .spec-card .num {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .spec-card .num sup { font-size: 18px; vertical-align: super; }
+  .spec-card .lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink); opacity: 0.7; }
+
+  /* === adventure log (timeline) === */
+  .log { margin: 50px 0; }
+  .log-item {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 24px;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+  .log-year {
+    background: var(--ink);
+    color: var(--sun-2);
+    font-family: var(--display); font-weight: 900; font-size: 28px;
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--pink);
+  }
+  .log-card {
+    background: white;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 18px 22px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .log-card h4 { font-family: var(--display); font-weight: 900; font-size: 18px; margin-bottom: 6px; }
+  .log-card p { font-size: 14px; line-height: 1.7; }
+  .log-card .ep { font-family: var(--pixel); font-size: 11px; color: var(--pink); margin-top: 8px; letter-spacing: 0.1em; }
+
+  /* === cta === */
+  .cta {
+    text-align: center;
+    margin-top: 60px;
+    padding: 50px 30px;
+    background: linear-gradient(135deg, var(--pink) 0%, var(--purple) 100%);
+    border: 4px solid var(--ink);
+    border-radius: 30px;
+    box-shadow: 8px 8px 0 var(--ink);
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta::before {
+    content: '★ ★ ★ ★ ★';
+    position: absolute; top: 12px; left: 0; right: 0;
+    color: rgba(255,255,255,0.2);
+    font-size: 20px;
+    letter-spacing: 1em;
+  }
+  .cta h2 { font-family: var(--display); font-weight: 900; font-size: 42px; margin-bottom: 14px; line-height: 1.2; }
+  .cta p { font-size: 16px; margin-bottom: 24px; opacity: 0.95; }
+  .cta .btn {
+    display: inline-block;
+    background: white;
+    color: var(--pink);
+    font-family: var(--display); font-weight: 900; font-size: 16px;
+    padding: 14px 32px;
+    border-radius: 40px;
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    text-decoration: none;
+    transition: transform 0.2s;
+  }
+  .cta .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .cta .btn::after { content: ' →'; }
+
+  /* footer */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    font-family: var(--pixel);
+    font-size: 12px;
+    color: var(--ink);
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+  }
+  .footer .stars { color: var(--sun); letter-spacing: 0.3em; }
+
+  /* reveal */
+  .reveal { opacity: 0; transform: translateY(30px) scale(0.95); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 24px 16px 60px; }
+    .nav .links { display: none; }
+    .hero h1 { font-size: 64px; }
+    .characters { grid-template-columns: 1fr; }
+    .specs { grid-template-columns: 1fr 1fr; }
+    .log-item { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- NAV -->
+  <nav class="nav reveal">
+    <div class="logo">★ STAR-LIGHT REPORT</div>
+    <div class="links">
+      <a href="#story">Story</a>
+      <a href="#chars">Characters</a>
+      <a href="#stats">Stats</a>
+      <a href="#episodes">Episodes</a>
+    </div>
+    <div class="badge">EP.07</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero reveal" id="story">
+    <div class="floating f1">✦</div>
+    <div class="floating f2">★</div>
+    <div class="floating f3">✿</div>
+    <div class="floating f4">☾</div>
+    <div class="ribbon">▶ NEW REPORT OPEN!</div>
+    <h1>Astro<span class="deco">✦</span>Framework</h1>
+    <div class="sub">〜 <small>Quietly, yet Surely</small> 〜</div>
+    <p class="desc">
+      The new hero of the front-end didn't come from JavaScript's empire, but from the <b>quiet village of HTML</b>. With a single spell called Islands Architecture, the world becomes a little lighter.
+    </p>
+  </section>
+
+  <!-- CHARACTERS -->
+  <div class="stitle reveal" id="chars">
+    <div class="pill"><span class="num">1</span>Character Introduction</div>
+    <span class="underline"></span>
+  </div>
+
+  <section class="characters reveal">
+    <div class="chara c1">
+      <div class="tag">#01</div>
+      <div class="avatar">🌸</div>
+      <h3>HTML Princess</h3>
+      <div class="ja">CV. HYPERTEXT MARKUP</div>
+      <p>The princess of the Web. Once nearly dethroned by the SPA lords, she regains her light with Astro's help.</p>
+      <div class="stats">
+        <div class="stat"><b>0KB</b><span>初期 JS</span></div>
+        <div class="stat"><b>100</b><span>Lighthouse</span></div>
+      </div>
+    </div>
+    <div class="chara c2">
+      <div class="tag">#02</div>
+      <div class="avatar">⚡️</div>
+      <h3>Island Boy</h3>
+      <div class="ja">CV. PARTIAL HYDRATION</div>
+      <p>An islander who wakes only when needed. He runs on JavaScript electricity, but never moves pointlessly — strict by nature.</p>
+      <div class="stats">
+        <div class="stat"><b>7+</b><span>対応 UI</span></div>
+        <div class="stat"><b>0.3s</b><span>TTI</span></div>
+      </div>
+    </div>
+    <div class="chara c3">
+      <div class="tag">#03</div>
+      <div class="avatar">🌿</div>
+      <h3>.astro-kun</h3>
+      <div class="ja">CV. COMPILER</div>
+      <p>Everyone's counselor. He knows a JSX-like way of writing, but what he hands out in the end is pure HTML — a kind soul.</p>
+      <div class="stats">
+        <div class="stat"><b>5.0</b><span>最新 ver</span></div>
+        <div class="stat"><b>TS</b><span>型安全</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIALOGUE -->
+  <div class="dialogue reveal">
+    <span class="who">Author's Note</span>
+    <p>The essence of the Web is a document. Dynamic decoration is just negative space. Astro is the framework that puts that principle back on the table — once more.</p>
+  </div>
+
+  <!-- SPECS -->
+  <div class="stitle reveal" id="stats">
+    <div class="pill"><span class="num">2</span>Status Screen</div>
+    <span class="underline"></span>
+  </div>
+
+  <section class="specs reveal">
+    <div class="spec-card"><div class="num">0<sup>KB</sup></div><div class="lbl">DEFAULT JS</div></div>
+    <div class="spec-card"><div class="num">100<sup>/100</sup></div><div class="lbl">LIGHTHOUSE</div></div>
+    <div class="spec-card"><div class="num">5.0</div><div class="lbl">VERSION</div></div>
+    <div class="spec-card"><div class="num">7+</div><div class="lbl">UI FRAMEWORK</div></div>
+  </section>
+
+  <!-- EPISODES -->
+  <div class="stitle reveal" id="episodes">
+    <div class="pill"><span class="num">3</span>Adventure Log</div>
+    <span class="underline"></span>
+  </div>
+
+  <section class="log reveal">
+    <div class="log-item">
+      <div class="log-year">2021</div>
+      <div class="log-card">
+        <h4>🎬 Episode 1 — The Departure</h4>
+        <p>1.0 released. "Islands Architecture" becomes the official term, and Fred K. Schott raises the manifesto: "The Web is a document."</p>
+        <div class="ep">— DEBUT EPISODE</div>
+      </div>
+    </div>
+    <div class="log-item">
+      <div class="log-year">2023</div>
+      <div class="log-card">
+        <h4>📖 Episode 2 — Content Collections</h4>
+        <p>Typed content management. Adoption in Markdown-centric documentation surges. The 2.0 milestone.</p>
+        <div class="ep">— GROWTH PHASE</div>
+      </div>
+    </div>
+    <div class="log-item">
+      <div class="log-year">2024</div>
+      <div class="log-card">
+        <h4>🗄 Episode 3 — Astro DB Arrives</h4>
+        <p>LibSQL-based embedded database. SSR + persistent data combinations become, finally, effortless.</p>
+        <div class="ep">— EXPAND EPISODE</div>
+      </div>
+    </div>
+    <div class="log-item">
+      <div class="log-year">2025</div>
+      <div class="log-card">
+        <h4>⚡ Episode 4 — v5.0 Release</h4>
+        <p>Content Layer API for abstraction, Actions for declarative forms. Aiming for the next-generation web standard.</p>
+        <div class="ep">— MATURE FORM</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta reveal">
+    <h2>Together, let's build a Quiet Web.</h2>
+    <p>Astro doesn't join flashy feasts. But it does, surely, build a real Web.</p>
+    <a class="btn" href="#">READ THE DOCS</a>
+  </section>
+
+  <footer class="footer">
+    <div class="stars">★ ★ ★ ★ ★</div>
+    <div>© 2026 STAR-LIGHT REPORT · HTML REPORT</div>
+  </footer>
+
+</div>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('in'), i * 80); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

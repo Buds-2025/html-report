@@ -1,0 +1,87 @@
+{
+  "skill_name": "html-report",
+  "evals": [
+    {
+      "id": 1,
+      "name": "tech-framework-japanese-magazine",
+      "prompt": "把下面这段 Astro 框架的介绍做成一份精美的 HTML 可视化报告：\n\nAstro 是个新的前端框架，5.0 刚发布。它用了 Islands Architecture，默认 0KB JS，Lighthouse 跑分 100。是从 1.0 开始的，2023 年 2.0 加了 Content Collections，2024 年 4.0 加了 Astro DB，2025 年 5.0 加了 Actions。Fred Schott 说『Web 的本质是文档』。我觉得这是个很好的框架。\n\n用日式杂志风。",
+      "expected_output": "Single HTML file in japanese-magazine style with proper hero, metrics, three-viewpoint columns, timeline, and conclusion. All Astro facts (1.0-5.0, 0KB, Lighthouse 100) preserved.",
+      "files": [],
+      "expectations": [
+        "The output is a single self-contained HTML file",
+        "The output uses the japanese-magazine template (Shippori Mincho font, paper background, red accent color)",
+        "The output includes the four key metrics: 0KB JS, 100/100 Lighthouse, 0.3s TTI, and a fourth metric",
+        "The output includes a timeline with the four major releases (1.0, 2.0, 4.0, 5.0)",
+        "The output includes the quote from Fred Schott about 'Web 的本质是文档'",
+        "The HTML contains the reveal IntersectionObserver animation script",
+        "The HTML contains the Google Fonts link for Japanese fonts",
+        "The output file is saved to a discoverable location"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "anime-tutorial-tech",
+      "prompt": "做一个『如何泡好一杯手冲咖啡』的 HTML 教程页面，要求步骤清晰、视觉活泼。用动漫风。",
+      "expected_output": "Single HTML file in anime style with clear steps for pour-over coffee, playful design with character cards or step-by-step visual progression.",
+      "files": [],
+      "expectations": [
+        "The output is a single self-contained HTML file",
+        "The output uses the anime template (Zen Maru Gothic, pixel decorations, sticker shadows)",
+        "The output includes a step-by-step guide for pour-over coffee (typically 5-7 steps)",
+        "The output uses visual hierarchy (large title, step numbers, illustrations via emoji/CSS)",
+        "The HTML contains animation elements (floating decorations, reveal transitions)",
+        "The content covers key pour-over concepts: water temperature, grind size, pour rate, timing"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "product-launch-dazzle",
+      "prompt": "我们公司下周一要发布一个新产品『Nebula AI』，主打『3 秒生成企业级 PPT』。把发布会概要做成一个炫酷的 HTML 报告，便于发给投资人和媒体。",
+      "expected_output": "Single HTML file in dazzle style with cinematic presentation of the Nebula AI product launch. Dark theme, bold typography, ticker, live indicator, professional yet dramatic.",
+      "files": [],
+      "expectations": [
+        "The output is a single self-contained HTML file",
+        "The output uses the dazzle template (Bebas Neue, dark theme, red/orange/gold accents, noise overlay)",
+        "The product name 'Nebula AI' appears prominently as the main title",
+        "The output includes the key value proposition '3 秒生成企业级 PPT'",
+        "The output includes a launch countdown or date reference",
+        "The output has a ticker or animated element",
+        "The HTML contains the noise SVG overlay",
+        "The output is suitable for sharing with investors and media (formal yet visually striking)"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "opinion-essay-neo-brutalism",
+      "prompt": "把这段个人随笔做成 HTML 报告：『我为什么从 Notion 切到了 Obsidian』。我的核心观点是：Notion 绑架了你的数据，Obsidian 把数据还给你。给极客读者看。",
+      "expected_output": "Single HTML file in neo-brutalism style with strong personal voice, anti-establishment tone, suitable for geek audience. Confessional, sharp, opinionated.",
+      "files": [],
+      "expectations": [
+        "The output is a single self-contained HTML file",
+        "The output uses the neo-brutalism template (Press Start 2P, warning bars, confidential stamps, scanlines)",
+        "The output includes the central thesis: Notion captures your data, Obsidian returns it to you",
+        "The output has at least 3 supporting arguments",
+        "The output is opinionated, not neutral",
+        "The output contains the urgent marquee and warning bar elements",
+        "The HTML contains the custom crosshair cursor and scanline overlay"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "design-festival-memphis",
+      "prompt": "下个月我们设计节要做一个活动报名页。主题是『色彩的叛逆』，时间 2026 年 7 月 20 日，地点上海西岸。报名费 99 元。三个嘉宾：张三（字体设计师）、李四（插画师）、王五（动态设计师）。做成孟菲斯风的 HTML 页面，要有节日感。",
+      "expected_output": "Single HTML file in memphis style with event details, guest list, registration info. Playful, retro 1980s vibe, eye-catching.",
+      "files": [],
+      "expectations": [
+        "The output is a single self-contained HTML file",
+        "The output uses the memphis template (Archivo Black, bright conflicting colors, sticker shadows, tilted cards)",
+        "The event theme '色彩的叛逆' appears prominently",
+        "The event date '2026年7月20日' and location '上海西岸' are included",
+        "The three guests (张三, 李四, 王五) are listed with their roles",
+        "The registration fee '99元' is shown",
+        "The output has at least one sticky-note style card with a pin",
+        "The output feels festive and inviting"
+      ]
+    }
+  ]
+}

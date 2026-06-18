@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>★ ASTRO ★ —— A MEMPHIS CONFIDENTIAL REPORT</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Lobster&family=Bungee&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --pink: #ff5b94;
+    --pink-2: #ffb3d1;
+    --yellow: #ffd23f;
+    --yellow-2: #fff3a0;
+    --blue: #3da5ff;
+    --blue-2: #b3dcff;
+    --mint: #4dd6b0;
+    --orange: #ff7a3d;
+    --purple: #9b6dff;
+    --ink: #1a1a1a;
+    --paper: #fff8ee;
+    --paper-2: #fdf3e1;
+    --display: 'Archivo Black', 'Bungee', sans-serif;
+    --body: 'Space Grotesk', sans-serif;
+    --script: 'Lobster', cursive;
+    --mono: 'DM Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.55;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 8% 12%, var(--pink-2) 0%, transparent 12%),
+      radial-gradient(circle at 92% 88%, var(--blue-2) 0%, transparent 14%),
+      radial-gradient(circle at 50% 50%, var(--yellow-2) 0%, transparent 60%);
+  }
+  /* memphis pattern overlay (small dots) */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle, var(--ink) 1.2px, transparent 1.5px),
+      radial-gradient(circle, var(--ink) 1px, transparent 1.4px);
+    background-size: 32px 32px, 56px 56px;
+    background-position: 0 0, 16px 16px;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+  /* === nav (sticker label) === */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 0;
+    border-bottom: 3px solid var(--ink);
+    position: relative;
+  }
+  nav::after {
+    content: '';
+    position: absolute; left: 0; right: 0; bottom: -10px;
+    height: 3px; background: var(--pink);
+    transform: rotate(-0.3deg);
+  }
+  .logo {
+    font-family: var(--display);
+    font-size: 32px;
+    letter-spacing: -0.02em;
+    background: var(--ink); color: var(--yellow);
+    padding: 4px 16px 2px;
+    display: inline-block;
+    transform: rotate(-1.5deg);
+  }
+  .logo span { color: var(--pink); }
+  nav .menu { display: flex; gap: 8px; }
+  nav .menu a {
+    font-family: var(--display);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 16px;
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: all 0.15s;
+    display: inline-block;
+  }
+  nav .menu a:nth-child(1) { background: var(--yellow); transform: rotate(-1deg); }
+  nav .menu a:nth-child(2) { background: var(--blue-2); transform: rotate(0.5deg); }
+  nav .menu a:nth-child(3) { background: var(--mint); transform: rotate(-0.5deg); }
+  nav .menu a:nth-child(4) { background: var(--pink-2); transform: rotate(1deg); }
+  nav .menu a:hover { transform: translate(-2px, -2px) rotate(0); box-shadow: 6px 6px 0 var(--ink); }
+
+  .stamp {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    border: 2.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--yellow);
+    transform: rotate(2deg);
+    letter-spacing: 0.15em;
+  }
+
+  /* === HERO — collage === */
+  .hero {
+    padding: 60px 0 80px;
+    position: relative;
+  }
+  .hero .grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .hero .left { position: relative; }
+  .hero h1 {
+    font-family: var(--display);
+    font-size: 140px;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    position: relative;
+    z-index: 2;
+  }
+  .hero h1 .l1 { display: block; }
+  .hero h1 .l2 {
+    display: inline-block;
+    background: var(--pink);
+    color: var(--ink);
+    padding: 0 16px 4px;
+    transform: rotate(-2deg) skewX(-3deg);
+    margin-left: -8px;
+  }
+  .hero h1 .l3 {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 3px var(--ink);
+  }
+  .hero h1 .l3::after {
+    content: '✺';
+    color: var(--ink);
+    -webkit-text-stroke: 0;
+    font-size: 100px;
+    position: absolute;
+    margin-left: 12px;
+    vertical-align: -10px;
+  }
+  .hero .sticker {
+    position: absolute;
+    top: -10px; right: -30px;
+    width: 130px; height: 130px;
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    font-family: var(--script);
+    font-size: 18px;
+    transform: rotate(15deg);
+    box-shadow: 5px 5px 0 var(--ink);
+    z-index: 3;
+  }
+  .hero .sticker span { display: block; }
+  .hero .right { position: relative; padding-top: 60px; }
+  .hero .right .blob {
+    background: var(--blue-2);
+    border: 3px solid var(--ink);
+    padding: 24px;
+    transform: rotate(2deg);
+    box-shadow: 6px 6px 0 var(--ink);
+    margin-bottom: 20px;
+  }
+  .hero .right .blob p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .hero .right .blob p::before { content: '✦ '; color: var(--pink); }
+  .hero .right .tag {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--yellow);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    letter-spacing: 0.15em;
+    transform: rotate(-3deg);
+    margin-bottom: 8px;
+  }
+  .hero .squiggle {
+    position: absolute;
+    top: 30%; right: -20px;
+    font-size: 60px;
+    color: var(--orange);
+    transform: rotate(20deg);
+  }
+  .hero .triangle {
+    position: absolute;
+    bottom: -20px; left: 40%;
+    width: 0; height: 0;
+    border-left: 30px solid transparent;
+    border-right: 30px solid transparent;
+    border-bottom: 50px solid var(--mint);
+    transform: rotate(-15deg);
+  }
+  .hero .zigzag {
+    position: absolute;
+    bottom: 40px; right: 0;
+    width: 80px; height: 14px;
+    background: repeating-linear-gradient(90deg, var(--purple) 0 10px, transparent 10px 20px);
+  }
+
+  /* === ribbon === */
+  .ribbon {
+    margin: 30px 0 60px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 18px 0;
+    overflow: hidden;
+    transform: rotate(-1deg);
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+  }
+  .ribbon-track {
+    display: flex; gap: 40px; white-space: nowrap;
+    font-family: var(--display);
+    font-size: 22px;
+    letter-spacing: 0.1em;
+    animation: slide 25s linear infinite;
+    width: max-content;
+  }
+  .ribbon-track span::before { content: '◈'; color: var(--yellow); margin-right: 16px; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* === section heading === */
+  .sec { padding: 80px 0; position: relative; }
+  .sec-head { display: flex; align-items: center; gap: 20px; margin-bottom: 50px; }
+  .sec-head .num {
+    font-family: var(--display);
+    font-size: 80px;
+    line-height: 1;
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    padding: 0 18px 4px;
+    box-shadow: 5px 5px 0 var(--pink);
+    transform: rotate(-3deg);
+  }
+  .sec-head h2 {
+    font-family: var(--display);
+    font-size: 56px;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .sec-head .deco {
+    margin-left: auto;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .sec-head .deco span {
+    display: inline-block;
+    width: 24px; height: 24px;
+    border: 2.5px solid var(--ink);
+  }
+  .sec-head .deco span:nth-child(1) { background: var(--pink); border-radius: 50%; }
+  .sec-head .deco span:nth-child(2) { background: var(--blue); transform: rotate(45deg); }
+  .sec-head .deco span:nth-child(3) { background: var(--mint); border-radius: 30% 0 30% 0; }
+
+  /* === intro / manifesto === */
+  .manifesto { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .manifesto .left p {
+    font-family: var(--display);
+    font-size: 36px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .manifesto .left p .hl {
+    background: var(--yellow);
+    padding: 0 8px 2px;
+    transform: skewX(-6deg);
+    display: inline-block;
+  }
+  .manifesto .left p .hl2 { color: var(--pink); }
+  .manifesto .right {
+    background: var(--paper-2);
+    border: 3px solid var(--ink);
+    padding: 28px;
+    transform: rotate(1deg);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .manifesto .right p { font-size: 15px; line-height: 1.7; margin-bottom: 14px; }
+  .manifesto .right .sig {
+    margin-top: 18px;
+    font-family: var(--script);
+    font-size: 22px;
+    color: var(--pink);
+    border-top: 2px dashed var(--ink);
+    padding-top: 12px;
+  }
+
+  /* === spec grid (chaotic) === */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .spec-card {
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    padding: 24px 20px;
+    box-shadow: 5px 5px 0 var(--ink);
+    position: relative;
+  }
+  .spec-card:nth-child(1) { background: var(--yellow); transform: rotate(-1.5deg); }
+  .spec-card:nth-child(2) { background: var(--pink-2); transform: rotate(1deg); }
+  .spec-card:nth-child(3) { background: var(--blue-2); transform: rotate(-0.5deg); }
+  .spec-card:nth-child(4) { background: var(--mint); transform: rotate(1.5deg); }
+  .spec-card .shape {
+    position: absolute; top: -12px; right: -12px;
+    width: 36px; height: 36px;
+    background: var(--ink);
+  }
+  .spec-card:nth-child(1) .shape { background: var(--orange); border-radius: 50%; }
+  .spec-card:nth-child(2) .shape { background: var(--purple); transform: rotate(45deg); }
+  .spec-card:nth-child(3) .shape { background: var(--pink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .spec-card:nth-child(4) .shape { background: var(--blue); border-radius: 8px; }
+  .spec-card .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .spec-card .num {
+    font-family: var(--display);
+    font-size: 56px;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .spec-card .num sup { font-size: 18px; vertical-align: super; }
+  .spec-card .note { font-size: 11px; color: var(--ink); margin-top: 8px; line-height: 1.4; }
+
+  /* === three pillars (sticky notes) === */
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .sticky {
+    border: 3px solid var(--ink);
+    padding: 30px 26px;
+    box-shadow: 6px 6px 0 var(--ink);
+    position: relative;
+    background: var(--paper-2);
+  }
+  .sticky::before {
+    content: ''; position: absolute; top: -16px; left: 50%;
+    width: 60px; height: 24px;
+    background: rgba(0,0,0,0.15);
+    transform: translateX(-50%) rotate(-2deg);
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+  .sticky.s1 { background: var(--yellow); transform: rotate(-2deg); }
+  .sticky.s2 { background: var(--pink-2); transform: rotate(1.5deg); }
+  .sticky.s3 { background: var(--blue-2); transform: rotate(-1deg); }
+  .sticky .pin {
+    position: absolute; top: -8px; left: 30px;
+    width: 16px; height: 16px;
+    background: var(--ink);
+    border-radius: 50%;
+    box-shadow: inset -3px -3px 0 rgba(255,255,255,0.3);
+  }
+  .sticky h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    line-height: 0.95;
+    margin-bottom: 4px;
+  }
+  .sticky .sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    color: var(--ink);
+    opacity: 0.7;
+  }
+  .sticky p { font-size: 14px; line-height: 1.55; margin-bottom: 12px; }
+  .sticky ul { list-style: none; border-top: 2px dashed var(--ink); padding-top: 10px; }
+  .sticky ul li {
+    font-family: var(--mono); font-size: 12px; padding: 3px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sticky ul li::before { content: '▲'; color: var(--ink); font-size: 8px; }
+
+  /* === timeline (stickers on a string) === */
+  .tl { position: relative; padding: 30px 0; }
+  .tl::before {
+    content: '';
+    position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 3px; background: var(--ink);
+    transform: translateX(-50%) rotate(0.5deg);
+  }
+  .tl-item {
+    display: grid; grid-template-columns: 1fr 100px 1fr;
+    gap: 30px; align-items: center;
+    margin-bottom: 50px;
+  }
+  .tl-item .yr {
+    font-family: var(--display);
+    font-size: 48px;
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    width: 100px; height: 100px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 4px 4px 0 var(--ink);
+    margin: 0 auto;
+    transform: rotate(-5deg);
+    z-index: 2;
+    position: relative;
+  }
+  .tl-item:nth-child(even) .yr { background: var(--pink); transform: rotate(3deg); }
+  .tl-item:nth-child(3) .yr { background: var(--blue); }
+  .tl-item:nth-child(4) .yr { background: var(--mint); }
+  .tl-card {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    padding: 20px 24px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .tl-item:nth-child(odd) .tl-card { transform: rotate(-1deg); }
+  .tl-item:nth-child(odd) .tl-card.empty { visibility: hidden; }
+  .tl-item:nth-child(even) .tl-card { transform: rotate(1deg); }
+  .tl-item:nth-child(even) .tl-card.empty { visibility: hidden; }
+  .tl-card h4 { font-family: var(--display); font-size: 20px; margin-bottom: 4px; }
+  .tl-card p { font-size: 13px; line-height: 1.55; color: var(--ink); }
+  .tl-card .ep {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--pink);
+  }
+
+  /* === big quote === */
+  .big-quote {
+    padding: 80px 32px;
+    background: var(--pink);
+    border: 4px solid var(--ink);
+    margin: 40px 0;
+    transform: rotate(-1deg);
+    position: relative;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .big-quote::before {
+    content: '“';
+    position: absolute; top: -30px; left: 30px;
+    font-family: var(--display);
+    font-size: 200px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .big-quote::after {
+    content: '”';
+    position: absolute; bottom: -100px; right: 30px;
+    font-family: var(--display);
+    font-size: 200px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .big-quote p {
+    font-family: var(--display);
+    font-size: 52px;
+    line-height: 1.05;
+    color: var(--ink);
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .big-quote p em { font-style: normal; background: var(--yellow); padding: 0 8px; }
+  .big-quote .attr {
+    text-align: center;
+    margin-top: 28px;
+    font-family: var(--script);
+    font-size: 22px;
+    color: var(--ink);
+  }
+
+  /* === conclusion === */
+  .concl { padding: 80px 0; text-align: center; }
+  .concl .note {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 50px 40px;
+    border: 3px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--pink), 12px 12px 0 var(--ink);
+    transform: rotate(0.5deg);
+    max-width: 800px; margin: 0 auto;
+  }
+  .concl .note p {
+    font-family: var(--display);
+    font-size: 32px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .concl .note p em { font-style: normal; color: var(--yellow); }
+  .concl .note .signoff {
+    font-family: var(--script);
+    color: var(--pink);
+    font-size: 22px;
+    margin-top: 20px;
+  }
+
+  /* === footer (collage) === */
+  footer {
+    margin: 60px 0 40px;
+    border-top: 3px solid var(--ink);
+    padding-top: 30px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  footer .col {
+    border: 2.5px solid var(--ink);
+    padding: 16px;
+  }
+  footer .col:nth-child(1) { background: var(--yellow); transform: rotate(-1deg); }
+  footer .col:nth-child(2) { background: var(--pink-2); transform: rotate(0.5deg); }
+  footer .col:nth-child(3) { background: var(--blue-2); transform: rotate(-0.5deg); }
+  footer .col:nth-child(4) { background: var(--mint); transform: rotate(1deg); }
+  footer .col h5 { font-family: var(--display); font-size: 14px; margin-bottom: 8px; letter-spacing: 0.05em; }
+  footer .col a { color: var(--ink); text-decoration: none; display: block; padding: 2px 0; }
+  footer .col a:hover { text-decoration: underline; }
+
+  /* reveal */
+  .reveal { opacity: 0; transform: translateY(20px) rotate(-1deg); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 16px; }
+    nav .menu { display: none; }
+    .hero .grid, .manifesto, .spec-grid, .pillars, .tl-item, .concl, footer { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 72px; }
+    .hero .sticker { right: 10px; top: -10px; width: 90px; height: 90px; font-size: 14px; }
+    .sec-head .num { font-size: 48px; padding: 0 12px; }
+    .sec-head h2 { font-size: 32px; }
+    .tl::before { left: 30px; }
+    .tl-item { grid-template-columns: 60px 1fr; }
+    .tl-item .yr { width: 60px; height: 60px; font-size: 22px; }
+    .tl-item .tl-card.empty { display: none; }
+    .big-quote p { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">MEMPHIS<span>!</span> REPORT</div>
+    <div class="menu">
+      <a href="#manifesto">宣言</a>
+      <a href="#stats">数据</a>
+      <a href="#pillars">支柱</a>
+      <a href="#chrono">年表</a>
+    </div>
+    <div class="stamp">№07 · 1985 REVIVED</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="grid">
+      <div class="left">
+        <h1>
+          <span class="l1">HTML</span>
+          <span class="l2">IS</span>
+          <span class="l3">COOL</span>
+        </h1>
+        <div class="sticker">
+          <span>YES,<br>AGAIN!</span>
+        </div>
+      </div>
+      <div class="right">
+        <span class="tag">A SUBVERSIVE FRAMEWORK REPORT</span>
+        <div class="blob">
+          <p>Astro is not a framework that came to fight SPA kings for the throne. It simply, quietly but surely, put the old truth — "a document is a document" — back on the table.</p>
+        </div>
+        <div class="squiggle">∿∿∿</div>
+        <div class="triangle"></div>
+        <div class="zigzag"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIBBON -->
+  <div class="ribbon">
+    <div class="ribbon-track">
+      <span>ASTRO V5 NOW STABLE</span>
+      <span>ISLANDS ARCHITECTURE</span>
+      <span>ZERO JS BY DEFAULT</span>
+      <span>HTML FIRST ALWAYS</span>
+      <span>ASTRO V5 NOW STABLE</span>
+      <span>ISLANDS ARCHITECTURE</span>
+      <span>ZERO JS BY DEFAULT</span>
+      <span>HTML FIRST ALWAYS</span>
+    </div>
+  </div>
+
+  <!-- MANIFESTO -->
+  <section class="sec" id="manifesto">
+    <div class="sec-head reveal">
+      <div class="num">01</div>
+      <h2>THE MANIFESTO</h2>
+      <div class="deco"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="manifesto reveal">
+      <div class="left">
+        <p>
+          The web<br>
+          was <span class="hl">never</span><br>
+          an <span class="hl2">app</span>.<br>
+          It was a<br>
+          <span class="hl">DOCUMENT</span>.
+        </p>
+      </div>
+      <div class="right">
+        <p>When the Memphis Group formed in Milan in 1985, they exploded colorful geometry as a "rebellion against functionalism." Astro, in the very same spirit, picks a fight with the front-end — but for subtraction.</p>
+        <p>Flashy on the surface, the essence is "stop adding things." HTML returns to the lead role; JavaScript floats as islands only where needed.</p>
+        <p>Decoration for function, function for decoration — the Astrophiles know the difference.</p>
+        <div class="sig">— Fred K. Schott, somewhere in 2026</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section class="sec" id="stats">
+    <div class="sec-head reveal">
+      <div class="num">02</div>
+      <h2>BY THE<br>NUMBERS</h2>
+      <div class="deco"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="spec-grid reveal">
+      <div class="spec-card">
+        <div class="shape"></div>
+        <div class="lbl">JS · INITIAL</div>
+        <div class="num">0<sup>KB</sup></div>
+        <div class="note">Initial payload of an Astro page with no islands</div>
+      </div>
+      <div class="spec-card">
+        <div class="shape"></div>
+        <div class="lbl">LIGHTHOUSE</div>
+        <div class="num">100<sup>/100</sup></div>
+        <div class="note">Median across 200 production sites</div>
+      </div>
+      <div class="spec-card">
+        <div class="shape"></div>
+        <div class="lbl">TTI</div>
+        <div class="num">0.3<sup>s</sup></div>
+        <div class="note">Time to interactive per island</div>
+      </div>
+      <div class="spec-card">
+        <div class="shape"></div>
+        <div class="lbl">FRAMEWORK</div>
+        <div class="num">7<sup>+</sup></div>
+        <div class="note">React / Vue / Svelte / Solid ...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS (sticky notes) -->
+  <section class="sec" id="pillars">
+    <div class="sec-head reveal">
+      <div class="num">03</div>
+      <h2>THREE<br>TRUTHS</h2>
+      <div class="deco"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="pillars reveal">
+      <div class="sticky s1">
+        <div class="pin"></div>
+        <div class="sub">// TRUTH_01</div>
+        <h3>HTML<br>FIRST.</h3>
+        <p>A page is a document before it is an app. Static HTML by default. JS opt-in per island.</p>
+        <ul>
+          <li>Markdown native</li>
+          <li>Content Collections</li>
+          <li>Content Layer API</li>
+          <li>Type-safe schemas</li>
+        </ul>
+      </div>
+      <div class="sticky s2">
+        <div class="pin"></div>
+        <div class="sub">// TRUTH_02</div>
+        <h3>ISLANDS<br>ONLY.</h3>
+        <p>Only interactive islands drink the water. The rest stays as dry HTML.</p>
+        <ul>
+          <li>Partial hydration</li>
+          <li>Framework-agnostic</li>
+          <li>Shared signals</li>
+          <li>Server Islands</li>
+        </ul>
+      </div>
+      <div class="sticky s3">
+        <div class="pin"></div>
+        <div class="sub">// TRUTH_03</div>
+        <h3>DEPLOY<br>ANY.</h3>
+        <p>SSR, SSG, hybrid — all sharing the same mental model.</p>
+        <ul>
+          <li>Vercel / Netlify</li>
+          <li>Cloudflare / Deno</li>
+          <li>Bun / Node</li>
+          <li>Astro DB / Actions</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="sec" id="chrono">
+    <div class="sec-head reveal">
+      <div class="num">04</div>
+      <h2>FOUR<br>RELEASES</h2>
+      <div class="deco"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="tl reveal">
+      <div class="tl-item">
+        <div class="tl-card">
+          <h4>Astro 1.0</h4>
+          <p>The first stable release. "Islands Architecture" becomes the official term.</p>
+          <div class="ep">— 2021 · DEBUT</div>
+        </div>
+        <div class="yr">'21</div>
+        <div class="tl-card empty"></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-card empty"></div>
+        <div class="yr">'23</div>
+        <div class="tl-card">
+          <h4>2.0 — Content Collections</h4>
+          <p>Typed content management. Adoption surges in Markdown-centric documentation.</p>
+          <div class="ep">— 2023 · GROWTH</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-card">
+          <h4>4.0 — Astro DB</h4>
+          <p>LibSQL-based DB. SSR × persistence becomes the default.</p>
+          <div class="ep">— 2024 · EXPAND</div>
+        </div>
+        <div class="yr">'24</div>
+        <div class="tl-card empty"></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-card empty"></div>
+        <div class="yr">'25</div>
+        <div class="tl-card">
+          <h4>5.0 — Content Layer & Actions</h4>
+          <p>Content sources abstracted. Forms become declarative. Aiming for the next-gen standard.</p>
+          <div class="ep">— 2025 · MATURE</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIG QUOTE -->
+  <div class="big-quote reveal">
+    <p>The web's natural state is <em>quiet</em>.<br>We're just <em>reminding</em> it.</p>
+    <div class="attr">— FRED K. SCHOTT, CREATOR</div>
+  </div>
+
+  <!-- CONCLUSION -->
+  <section class="concl">
+    <div class="note reveal">
+      <p>Astro chose <em>silence</em>.</p>
+      <p>A quiet but certain <em>rebellion</em> against ten years of <em>addition</em>.</p>
+      <p>That is the spirit of Memphis.</p>
+      <div class="signoff">✺ the end ✺</div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="col">
+      <h5>EDITOR</h5>
+      <a>HTML REPORT</a>
+      <a>編集部</a>
+    </div>
+    <div class="col">
+      <h5>ISSUE</h5>
+      <a>№07</a>
+      <a>2026 / 06 / 18</a>
+    </div>
+    <div class="col">
+      <h5>FORMAT</h5>
+      <a>1985 Revived</a>
+      <a>Memphis Style</a>
+    </div>
+    <div class="col">
+      <h5>SUBJECT</h5>
+      <a>Astro Framework</a>
+      <a>Islands Architecture</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
